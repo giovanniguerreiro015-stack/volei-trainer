@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101d32"><link rel="manifest" href="manifest.webmanifest">
+<title>Vôlei Trainer</title>
+<style>
+:root{--bg:#0b1424;--panel:#14243a;--panel2:#1d3450;--txt:#f3f7ff;--muted:#a9bad0;--green:#52d6a5;--blue:#6bb8ff;--red:#ff7d85}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#10223b,#09111f 65%);color:var(--txt);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px 18px 14px;max-width:760px;margin:auto}h1{margin:0;font-size:28px;letter-spacing:.5px}header p{color:var(--muted);margin:5px 0 0;font-size:14px}
+main{max-width:760px;margin:auto;padding:0 14px 36px}.tabs{display:flex;gap:8px;margin:12px 0 16px}.tab{flex:1;border:1px solid #304963;background:var(--panel);color:var(--txt);padding:12px 8px;border-radius:13px;font-weight:700}.tab.active{background:var(--green);color:#062319;border-color:var(--green)}
+.panel{background:rgba(20,36,58,.96);border:1px solid #2a4059;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 12px 30px #0003}
+h2{font-size:17px;margin:0 0 12px}.counts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.count{background:var(--panel2);border-radius:16px;padding:15px;text-align:center}.count small{display:block;color:var(--muted);font-weight:700;letter-spacing:.5px}.num{font-size:42px;font-weight:800;margin:5px 0 10px;font-variant-numeric:tabular-nums}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 14px;font:700 15px system-ui}.add{background:var(--green);color:#062319;width:100%;font-size:16px}.sub{background:#304963;color:white}.row{display:flex;gap:8px}.row>*{flex:1}.wide{width:100%}.muted{color:var(--muted);font-size:13px;line-height:1.45}
+input,select{width:100%;background:#0d1b2d;color:white;border:1px solid #38516c;border-radius:11px;padding:12px;font:inherit;margin:5px 0 10px}
+#video{width:100%;border-radius:14px;background:#050a11;max-height:310px;object-fit:cover;display:none}#status{padding:10px;background:#0d1b2d;border-radius:12px;color:var(--muted);font-size:13px;margin-top:10px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#0d1b2d;border-radius:13px;padding:12px;text-align:center}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+.hidden{display:none!important}.log{max-height:190px;overflow:auto;font-size:13px;color:var(--muted)}.log div{padding:7px 0;border-bottom:1px solid #2a4059}
+footer{text-align:center;color:#71859d;font-size:11px;padding:12px}
+</style></head>
+<body>
+<header><h1>🏐 VÔLEI TRAINER</h1><p>Treine com foco. Acompanhe sua evolução.</p></header>
+<main>
+<div class="tabs"><button class="tab active" data-tab="treino">Treino</button><button class="tab" data-tab="camera">Câmera</button><button class="tab" data-tab="progresso">Progresso</button></div>
+<section id="treino">
+<div class="panel"><h2>Contador de toques</h2><div class="counts">
+<div class="count"><small>MANCHETE</small><div class="num" id="manchete">0</div><button class="add" onclick="add('manchete')">+ Manchete</button><div class="row" style="margin-top:7px"><button class="sub" onclick="removeOne('manchete')">− 1</button><button class="sub" onclick="resetOne('manchete')">Zerar</button></div></div>
+<div class="count"><small>TOQUE</small><div class="num" id="toque">0</div><button class="add" onclick="add('toque')">+ Toque</button><div class="row" style="margin-top:7px"><button class="sub" onclick="removeOne('toque')">− 1</button><button class="sub" onclick="resetOne('toque')">Zerar</button></div></div>
+</div><div class="row" style="margin-top:12px"><button class="sub" onclick="startSession()">Iniciar treino</button><button class="sub" onclick="finishSession()">Finalizar treino</button></div><p class="muted" id="timer">Treino não iniciado</p></div>
+<div class="panel"><h2>Outros fundamentos</h2><div class="row"><button class="sub" onclick="add('saque')">+ Saque</button><button class="sub" onclick="add('ataque')">+ Ataque</button></div><div class="row" style="margin-top:8px"><button class="sub" onclick="add('defesa')">+ Defesa</button><button class="sub" onclick="add('recepcao')">+ Recepção</button></div><p class="muted">Use os botões para registrar ações durante o treino.</p></div>
+<div class="panel"><h2>Meta do treino</h2><label class="muted" for="goal">Quantidade de toques (manchete + toque)</label><input id="goal" type="number" min="1" value="100" onchange="saveGoal()"><div class="statgrid"><div class="stat"><b id="total">0</b><span>TOQUES</span></div><div class="stat"><b id="goalpct">0%</b><span>DA META</span></div><div class="stat"><b id="duration">0m</b><span>DURAÇÃO</span></div></div><p class="muted" id="goalmsg">Defina uma meta realista para sua sessão.</p></div>
+</section>
+<section id="camera" class="hidden">
+<div class="panel"><h2>Contagem com câmera</h2><p class="muted">A câmera ajuda a observar o treino. Nesta versão inicial, a detecção automática é experimental e ainda não reconhece com confiabilidade cada contato nem diferencia manchete de toque.</p>
+<button class="add wide" id="startCam" onclick="startCamera()">Ativar câmera</button><video id="video" autoplay playsinline muted></video>
+<div id="status">Câmera desligada.</div>
+<div class="row" style="margin-top:10px"><button class="sub" onclick="add('manchete')">Confirmar manchete</button><button class="sub" onclick="add('toque')">Confirmar toque</button></div>
+<p class="muted">Para evitar contagens falsas, confirme cada contato manualmente. A contagem automática real exige um modelo de visão computacional treinado e testado com vídeos de vôlei.</p>
+<button class="sub wide" onclick="stopCamera()">Desligar câmera</button></div>
+</section>
+<section id="progresso" class="hidden">
+<div class="panel"><h2>Resumo desta sessão</h2><div class="statgrid"><div class="stat"><b id="pman">0</b><span>MANCHETES</span></div><div class="stat"><b id="pto">0</b><span>TOQUES</span></div><div class="stat"><b id="pother">0</b><span>OUTROS</span></div></div></div>
+<div class="panel"><h2>Histórico de registros</h2><div class="log" id="log">Nenhum registro ainda.</div><button class="sub wide" onclick="clearLog()" style="margin-top:10px">Limpar histórico</button></div>
+<div class="panel"><h2>Dica de treino</h2><p class="muted">Faça séries curtas com técnica controlada, descanse entre elas e aumente a dificuldade aos poucos. Priorize a qualidade do movimento, não apenas a quantidade.</p></div>
+</section>
+<footer>Vôlei Trainer • versão inicial de demonstração</footer>
+</main>
+<script>
+const keys=['manchete','toque','saque','ataque','defesa','recepcao'];let data=Object.fromEntries(keys.map(k=>[k,0]));let entries=[];let started=null,elapsed=0,stream=null;
+const names={manchete:'Manchete',toque:'Toque',saque:'Saque',ataque:'Ataque',defesa:'Defesa',recepcao:'Recepção'};
+function add(k){data[k]++;entries.unshift({k,t:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});render()}
+function removeOne(k){data[k]=Math.max(0,data[k]-1);render()}
+function resetOne(k){data[k]=0;render()}
+function total(){return data.manchete+data.toque}
+function render(){keys.forEach(k=>document.getElementById(k).textContent=data[k]);document.getElementById('total').textContent=total();document.getElementById('pman').textContent=data.manchete;document.getElementById('pto').textContent=data.toque;document.getElementById('pother').textContent=keys.slice(2).reduce((s,k)=>s+data[k],0);let g=Math.max(1,+document.getElementById('goal').value||100);let pct=Math.min(100,Math.round(total()/g*100));document.getElementById('goalpct').textContent=pct+'%';document.getElementById('goalmsg').textContent=total()>=g?'Meta atingida! Boa sessão.':`${g-total()} toques para alcançar sua meta.`;document.getElementById('duration').textContent=Math.floor(getElapsed()/60000)+'m';document.getElementById('log').innerHTML=entries.length?entries.slice(0,60).map(e=>`<div>${e.t} — ${names[e.k]}</div>`).join(''):'Nenhum registro ainda.'}
+function getElapsed(){return elapsed+(started?Date.now()-started:0)}
+function startSession(){if(!started)started=Date.now();document.getElementById('timer').textContent='Treino em andamento';render()}
+function finishSession(){if(started){elapsed=getElapsed();started=null;document.getElementById('timer').textContent='Treino finalizado • '+Math.floor(elapsed/60000)+' min';render()}}
+function saveGoal(){render()}
+function clearLog(){entries=[];render()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['treino','camera','progresso'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab))});
+async function startCamera(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});let v=document.getElementById('video');v.srcObject=stream;v.style.display='block';document.getElementById('status').textContent='Câmera ativa. Posicione o celular em local seguro e mantenha a quadra visível.';document.getElementById('startCam').textContent='Câmera ativa';}catch(e){document.getElementById('status').textContent='Não foi possível acessar a câmera. Verifique a permissão e abra o app em uma página HTTPS.'}}
+function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;document.getElementById('video').style.display='none';document.getElementById('status').textContent='Câmera desligada.';document.getElementById('startCam').textContent='Ativar câmera'}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script></body></html>

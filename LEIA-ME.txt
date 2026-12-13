@@ -1,0 +1,14 @@
+VÔLEI TRAINER — versão inicial para Android
+
+Conteúdo:
+- index.html: aplicativo web responsivo
+- manifest.webmanifest e sw.js: suporte básico a instalação como PWA
+
+Como usar:
+1. Publique estes arquivos em um serviço de hospedagem HTTPS (por exemplo, GitHub Pages).
+2. Abra o endereço no Chrome do Android.
+3. No menu do Chrome, escolha "Instalar app" ou "Adicionar à tela inicial".
+4. Permita o acesso à câmera quando solicitado.
+
+Limitação importante:
+Esta versão inclui contagem manual de manchete, toque, saque, ataque, defesa e recepção, metas, cronômetro e histórico local durante a sessão. A câmera apenas mostra a imagem ao vivo. Ela NÃO detecta automaticamente contatos com a bola ainda. Para isso, será necessário desenvolver e validar um modelo de visão computacional específico para vôlei. Não use a câmera como contador automático confiável nesta versão.
